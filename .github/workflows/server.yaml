@@ -1,4 +1,4 @@
-name: Temp Linux Server (Ngrok SSH)
+name: Temp Linux Server (Cloudflare SSH)
 
 on:
   workflow_dispatch:
@@ -9,18 +9,16 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      - name: Start SSH with Ngrok
+      - name: Start SSH with Cloudflare Tunnel
         env:
-          NGROK_AUTHTOKEN: ${{ secrets.NGROK_AUTHTOKEN }}
           SSH_PUBLIC_KEY: ${{ secrets.SSH_PUBLIC_KEY }}
         run: |
-          curl -sSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc | sudo tee /etc/apt/trusted.gpg.d/ngrok.asc >/dev/null
-          echo "deb https://ngrok-agent.s3.amazonaws.com buster main" | sudo tee /etc/apt/sources.list.d/ngrok.list
-          sudo apt-get update && sudo apt-get install -y openssh-server ngrok
+          sudo apt-get update && sudo apt-get install -y openssh-server
           mkdir -p ~/.ssh
           echo "$SSH_PUBLIC_KEY" >> ~/.ssh/authorized_keys
           chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
           sudo service ssh start
-          ngrok config add-authtoken "$NGROK_AUTHTOKEN"
-          ngrok tcp 22 --log=stdout &
+          curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o cloudflared
+          chmod +x cloudflared
+          ./cloudflared tunnel --url ssh://localhost:22 &
           sleep 21000
