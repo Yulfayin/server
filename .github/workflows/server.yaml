@@ -10,6 +10,6 @@ jobs:
 
     steps:
       - name: Start SSH Session via tmate
-        uses: csexton/action-tmate@v3
+        uses: csexton/tmate-action@v3
         with:
           limit-access-to-actor: true
